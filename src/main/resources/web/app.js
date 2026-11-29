@@ -64,6 +64,22 @@ function openModal(title, bodyHtml, footHtml) {
 const closeModal = () => { if (modal.open) modal.close(); };
 modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
 
+/* ---------- dialogs in the site's own style (instead of the browser's confirm and prompt) ---------- */
+// Resolves with the form values when the user presses the main button, or null on Cancel, Esc or a click outside.
+function dialog(title, bodyHtml, okLabel, okClass = 'primary') {
+  return new Promise(resolve => {
+    let answer = null;
+    openModal(title, `<form id="f-dialog"><div class="modal-body">${bodyHtml}</div>
+      <div class="modal-foot"><button type="button" data-action="close-modal">Cancel</button>
+      <button class="${okClass}">${okLabel}</button></div></form>`);
+    $('f-dialog').addEventListener('submit', e => { e.preventDefault(); answer = Object.fromEntries(new FormData(e.target).entries()); closeModal(); });
+    modal.addEventListener('close', () => resolve(answer), { once: true });
+    const first = $('f-dialog').querySelector('input'); if (first) first.focus();
+  });
+}
+const confirmBox = async (title, textHtml, okLabel, okClass = 'danger') =>
+  (await dialog(title, `<p>${textHtml}</p>`, okLabel, okClass)) !== null;
+
 /* ---------- small builders ---------- */
 const table = (heads, rows) => rows.length
   ? `<div class="table-wrap"><table><thead><tr>${heads.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`
@@ -314,9 +330,9 @@ const actions = {
   'change-password': () => openModal('Change password', passwordForm()),
   'goto': d => show(d.id),
   'approve-account': d => run(() => api('POST', '/accounts/' + encodeURIComponent(d.id) + '/approve'), 'Account approved'),
-  'reject-account': d => confirm('Decline or switch off ' + d.id + '? They will be signed out.') && run(() => api('POST', '/accounts/' + encodeURIComponent(d.id) + '/reject'), 'Account switched off'),
+  'reject-account': async d => { if (await confirmBox('Decline or switch off', 'Decline or switch off <b>' + esc(d.id) + '</b>? They will be signed out.', 'Switch off')) run(() => api('POST', '/accounts/' + encodeURIComponent(d.id) + '/reject'), 'Account switched off'); },
   'reset-password': async d => {
-    if (!confirm('Create a new temporary password for ' + d.id + '? Their old password stops working and they are signed out.')) return;
+    if (!await confirmBox('Reset password', 'Create a new temporary password for <b>' + esc(d.id) + '</b>? Their old password stops working and they are signed out.', 'Create password', 'primary')) return;
     try {
       const r = await api('POST', '/accounts/' + encodeURIComponent(d.id) + '/reset-password');
       openModal('Temporary password', `<div class="modal-body"><p>Give this password to <b>${esc(r.username)}</b>. It is shown only once. They should change it after signing in.</p>
@@ -334,22 +350,29 @@ const actions = {
       openModal('Student profile', studentDetail(s, (rooms.find(r => r.occupants.includes(d.id)) || {}).id));
     } catch (e) { toast(e.message, true); }
   },
-  'delete-student': d => confirm('Delete student ' + d.id + '?') && run(() => api('DELETE', '/students/' + d.id), 'Student deleted'),
+  'delete-student': async d => { if (await confirmBox('Delete student', 'Delete student <b>' + esc(d.id) + '</b>? This cannot be undone.', 'Delete')) run(() => api('DELETE', '/students/' + d.id), 'Student deleted'); },
   'request-room': d => run(() => api('POST', '/room-requests', { studentId: d.id }), 'Room assigned'),
   'checkout': d => run(() => api('DELETE', `/rooms/${d.room}/occupants/${d.id}`), 'Checked out'),
   'undo': () => run(() => api('POST', '/room-requests/undo'), 'Last room action undone'),
-  'edit-room': d => { const c = prompt('New capacity', d.cap); if (c === null) return;
-    run(() => api('PUT', '/rooms/' + d.id, { capacity: Number(c) }), 'Room updated'); },
-  'delete-room': d => confirm('Delete room ' + d.id + '?') && run(() => api('DELETE', '/rooms/' + d.id), 'Room deleted'),
-  'assign': d => { const t = prompt('Technician name'); if (t) run(() => api('PUT', '/tickets/' + d.id, { action: 'assign', technician: t }), 'Repair assigned'); },
+  'edit-room': async d => {
+    const a = await dialog('Beds in room ' + esc(d.id), field('Number of beds', 'capacity', d.cap, 'type="number" min="1" max="20" required'), 'Save');
+    if (a) run(() => api('PUT', '/rooms/' + d.id, { capacity: Number(a.capacity) }), 'Room updated');
+  },
+  'delete-room': async d => { if (await confirmBox('Delete room', 'Delete room <b>' + esc(d.id) + '</b>? Only empty rooms without repairs can be deleted.', 'Delete')) run(() => api('DELETE', '/rooms/' + d.id), 'Room deleted'); },
+  'assign': async d => {
+    const a = await dialog('Assign repair ' + esc(d.id), field('Technician name', 'technician', '', 'required maxlength="60"'), 'Assign');
+    if (a && a.technician.trim()) run(() => api('PUT', '/tickets/' + d.id, { action: 'assign', technician: a.technician.trim() }), 'Repair assigned');
+  },
   'start': d => run(() => api('PUT', '/tickets/' + d.id, { action: 'start' }), 'Work started'),
   'resolve': d => run(() => api('PUT', '/tickets/' + d.id, { action: 'resolve' }), 'Repair resolved'),
-  'delete-ticket': d => confirm('Delete repair ' + d.id + '?') && run(() => api('DELETE', '/tickets/' + d.id), 'Repair deleted'),
+  'delete-ticket': async d => { if (await confirmBox('Delete repair', 'Delete repair <b>' + esc(d.id) + '</b>?', 'Delete')) run(() => api('DELETE', '/tickets/' + d.id), 'Repair deleted'); },
   'depart': d => run(() => api('PUT', '/visitors/' + d.id), 'Departure recorded'),
-  'delete-visitor': d => confirm('Delete this visitor record?') && run(() => api('DELETE', '/visitors/' + d.id), 'Record deleted'),
-  'edit-ann': d => { const t = prompt('Title', d.title); if (t === null) return; const b = prompt('Text', d.body || ''); if (b === null) return;
-    run(() => api('PUT', '/announcements/' + d.id, { title: t, body: b }), 'Announcement updated'); },
-  'delete-ann': d => confirm('Delete this announcement?') && run(() => api('DELETE', '/announcements/' + d.id), 'Announcement deleted')
+  'delete-visitor': async d => { if (await confirmBox('Delete visitor record', 'Delete this visitor record?', 'Delete')) run(() => api('DELETE', '/visitors/' + d.id), 'Record deleted'); },
+  'edit-ann': async d => {
+    const a = await dialog('Edit announcement', field('Title', 'title', d.title, 'required maxlength="120"') + field('Text', 'body', d.body || '', 'maxlength="2000"'), 'Save');
+    if (a) run(() => api('PUT', '/announcements/' + d.id, { title: a.title, body: a.body }), 'Announcement updated');
+  },
+  'delete-ann': async d => { if (await confirmBox('Delete announcement', 'Delete this announcement?', 'Delete')) run(() => api('DELETE', '/announcements/' + d.id), 'Announcement deleted'); }
 };
 
 document.addEventListener('click', e => {

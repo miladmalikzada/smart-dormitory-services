@@ -368,8 +368,10 @@ const actions = {
   'delete-ticket': async d => { if (await confirmBox('Delete repair', 'Delete repair <b>' + esc(d.id) + '</b>?', 'Delete')) run(() => api('DELETE', '/tickets/' + d.id), 'Repair deleted'); },
   'depart': d => run(() => api('PUT', '/visitors/' + d.id), 'Departure recorded'),
   'delete-visitor': async d => { if (await confirmBox('Delete visitor record', 'Delete this visitor record?', 'Delete')) run(() => api('DELETE', '/visitors/' + d.id), 'Record deleted'); },
-  'edit-ann': d => { const t = prompt('Title', d.title); if (t === null) return; const b = prompt('Text', d.body || ''); if (b === null) return;
-    run(() => api('PUT', '/announcements/' + d.id, { title: t, body: b }), 'Announcement updated'); },
+  'edit-ann': async d => {
+    const a = await dialog('Edit announcement', field('Title', 'title', d.title, 'required maxlength="120"') + field('Text', 'body', d.body || '', 'maxlength="2000"'), 'Save');
+    if (a) run(() => api('PUT', '/announcements/' + d.id, { title: a.title, body: a.body }), 'Announcement updated');
+  },
   'delete-ann': async d => { if (await confirmBox('Delete announcement', 'Delete this announcement?', 'Delete')) run(() => api('DELETE', '/announcements/' + d.id), 'Announcement deleted'); }
 };
 

@@ -360,7 +360,7 @@ const actions = {
   'assign': d => { const t = prompt('Technician name'); if (t) run(() => api('PUT', '/tickets/' + d.id, { action: 'assign', technician: t }), 'Repair assigned'); },
   'start': d => run(() => api('PUT', '/tickets/' + d.id, { action: 'start' }), 'Work started'),
   'resolve': d => run(() => api('PUT', '/tickets/' + d.id, { action: 'resolve' }), 'Repair resolved'),
-  'delete-ticket': d => confirm('Delete repair ' + d.id + '?') && run(() => api('DELETE', '/tickets/' + d.id), 'Repair deleted'),
+  'delete-ticket': async d => { if (await confirmBox('Delete repair', 'Delete repair <b>' + esc(d.id) + '</b>?', 'Delete')) run(() => api('DELETE', '/tickets/' + d.id), 'Repair deleted'); },
   'depart': d => run(() => api('PUT', '/visitors/' + d.id), 'Departure recorded'),
   'delete-visitor': d => confirm('Delete this visitor record?') && run(() => api('DELETE', '/visitors/' + d.id), 'Record deleted'),
   'edit-ann': d => { const t = prompt('Title', d.title); if (t === null) return; const b = prompt('Text', d.body || ''); if (b === null) return;

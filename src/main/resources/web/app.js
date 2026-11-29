@@ -356,7 +356,7 @@ const actions = {
   'undo': () => run(() => api('POST', '/room-requests/undo'), 'Last room action undone'),
   'edit-room': d => { const c = prompt('New capacity', d.cap); if (c === null) return;
     run(() => api('PUT', '/rooms/' + d.id, { capacity: Number(c) }), 'Room updated'); },
-  'delete-room': d => confirm('Delete room ' + d.id + '?') && run(() => api('DELETE', '/rooms/' + d.id), 'Room deleted'),
+  'delete-room': async d => { if (await confirmBox('Delete room', 'Delete room <b>' + esc(d.id) + '</b>? Only empty rooms without repairs can be deleted.', 'Delete')) run(() => api('DELETE', '/rooms/' + d.id), 'Room deleted'); },
   'assign': d => { const t = prompt('Technician name'); if (t) run(() => api('PUT', '/tickets/' + d.id, { action: 'assign', technician: t }), 'Repair assigned'); },
   'start': d => run(() => api('PUT', '/tickets/' + d.id, { action: 'start' }), 'Work started'),
   'resolve': d => run(() => api('PUT', '/tickets/' + d.id, { action: 'resolve' }), 'Repair resolved'),

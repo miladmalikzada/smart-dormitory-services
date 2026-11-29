@@ -330,7 +330,7 @@ const actions = {
   'change-password': () => openModal('Change password', passwordForm()),
   'goto': d => show(d.id),
   'approve-account': d => run(() => api('POST', '/accounts/' + encodeURIComponent(d.id) + '/approve'), 'Account approved'),
-  'reject-account': d => confirm('Decline or switch off ' + d.id + '? They will be signed out.') && run(() => api('POST', '/accounts/' + encodeURIComponent(d.id) + '/reject'), 'Account switched off'),
+  'reject-account': async d => { if (await confirmBox('Decline or switch off', 'Decline or switch off <b>' + esc(d.id) + '</b>? They will be signed out.', 'Switch off')) run(() => api('POST', '/accounts/' + encodeURIComponent(d.id) + '/reject'), 'Account switched off'); },
   'reset-password': async d => {
     if (!confirm('Create a new temporary password for ' + d.id + '? Their old password stops working and they are signed out.')) return;
     try {

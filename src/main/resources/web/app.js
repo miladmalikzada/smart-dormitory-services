@@ -365,7 +365,7 @@ const actions = {
   'delete-visitor': async d => { if (await confirmBox('Delete visitor record', 'Delete this visitor record?', 'Delete')) run(() => api('DELETE', '/visitors/' + d.id), 'Record deleted'); },
   'edit-ann': d => { const t = prompt('Title', d.title); if (t === null) return; const b = prompt('Text', d.body || ''); if (b === null) return;
     run(() => api('PUT', '/announcements/' + d.id, { title: t, body: b }), 'Announcement updated'); },
-  'delete-ann': d => confirm('Delete this announcement?') && run(() => api('DELETE', '/announcements/' + d.id), 'Announcement deleted')
+  'delete-ann': async d => { if (await confirmBox('Delete announcement', 'Delete this announcement?', 'Delete')) run(() => api('DELETE', '/announcements/' + d.id), 'Announcement deleted'); }
 };
 
 document.addEventListener('click', e => {

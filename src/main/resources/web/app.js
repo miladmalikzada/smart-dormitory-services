@@ -64,6 +64,22 @@ function openModal(title, bodyHtml, footHtml) {
 const closeModal = () => { if (modal.open) modal.close(); };
 modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
 
+/* ---------- dialogs in the site's own style (instead of the browser's confirm and prompt) ---------- */
+// Resolves with the form values when the user presses the main button, or null on Cancel, Esc or a click outside.
+function dialog(title, bodyHtml, okLabel, okClass = 'primary') {
+  return new Promise(resolve => {
+    let answer = null;
+    openModal(title, `<form id="f-dialog"><div class="modal-body">${bodyHtml}</div>
+      <div class="modal-foot"><button type="button" data-action="close-modal">Cancel</button>
+      <button class="${okClass}">${okLabel}</button></div></form>`);
+    $('f-dialog').addEventListener('submit', e => { e.preventDefault(); answer = Object.fromEntries(new FormData(e.target).entries()); closeModal(); });
+    modal.addEventListener('close', () => resolve(answer), { once: true });
+    const first = $('f-dialog').querySelector('input'); if (first) first.focus();
+  });
+}
+const confirmBox = async (title, textHtml, okLabel, okClass = 'danger') =>
+  (await dialog(title, `<p>${textHtml}</p>`, okLabel, okClass)) !== null;
+
 /* ---------- small builders ---------- */
 const table = (heads, rows) => rows.length
   ? `<div class="table-wrap"><table><thead><tr>${heads.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`

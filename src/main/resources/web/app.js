@@ -354,8 +354,10 @@ const actions = {
   'request-room': d => run(() => api('POST', '/room-requests', { studentId: d.id }), 'Room assigned'),
   'checkout': d => run(() => api('DELETE', `/rooms/${d.room}/occupants/${d.id}`), 'Checked out'),
   'undo': () => run(() => api('POST', '/room-requests/undo'), 'Last room action undone'),
-  'edit-room': d => { const c = prompt('New capacity', d.cap); if (c === null) return;
-    run(() => api('PUT', '/rooms/' + d.id, { capacity: Number(c) }), 'Room updated'); },
+  'edit-room': async d => {
+    const a = await dialog('Beds in room ' + esc(d.id), field('Number of beds', 'capacity', d.cap, 'type="number" min="1" max="20" required'), 'Save');
+    if (a) run(() => api('PUT', '/rooms/' + d.id, { capacity: Number(a.capacity) }), 'Room updated');
+  },
   'delete-room': async d => { if (await confirmBox('Delete room', 'Delete room <b>' + esc(d.id) + '</b>? Only empty rooms without repairs can be deleted.', 'Delete')) run(() => api('DELETE', '/rooms/' + d.id), 'Room deleted'); },
   'assign': async d => {
     const a = await dialog('Assign repair ' + esc(d.id), field('Technician name', 'technician', '', 'required maxlength="60"'), 'Assign');

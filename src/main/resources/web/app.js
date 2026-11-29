@@ -332,7 +332,7 @@ const actions = {
   'approve-account': d => run(() => api('POST', '/accounts/' + encodeURIComponent(d.id) + '/approve'), 'Account approved'),
   'reject-account': async d => { if (await confirmBox('Decline or switch off', 'Decline or switch off <b>' + esc(d.id) + '</b>? They will be signed out.', 'Switch off')) run(() => api('POST', '/accounts/' + encodeURIComponent(d.id) + '/reject'), 'Account switched off'); },
   'reset-password': async d => {
-    if (!confirm('Create a new temporary password for ' + d.id + '? Their old password stops working and they are signed out.')) return;
+    if (!await confirmBox('Reset password', 'Create a new temporary password for <b>' + esc(d.id) + '</b>? Their old password stops working and they are signed out.', 'Create password', 'primary')) return;
     try {
       const r = await api('POST', '/accounts/' + encodeURIComponent(d.id) + '/reset-password');
       openModal('Temporary password', `<div class="modal-body"><p>Give this password to <b>${esc(r.username)}</b>. It is shown only once. They should change it after signing in.</p>

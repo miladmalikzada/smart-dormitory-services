@@ -350,7 +350,7 @@ const actions = {
       openModal('Student profile', studentDetail(s, (rooms.find(r => r.occupants.includes(d.id)) || {}).id));
     } catch (e) { toast(e.message, true); }
   },
-  'delete-student': d => confirm('Delete student ' + d.id + '?') && run(() => api('DELETE', '/students/' + d.id), 'Student deleted'),
+  'delete-student': async d => { if (await confirmBox('Delete student', 'Delete student <b>' + esc(d.id) + '</b>? This cannot be undone.', 'Delete')) run(() => api('DELETE', '/students/' + d.id), 'Student deleted'); },
   'request-room': d => run(() => api('POST', '/room-requests', { studentId: d.id }), 'Room assigned'),
   'checkout': d => run(() => api('DELETE', `/rooms/${d.room}/occupants/${d.id}`), 'Checked out'),
   'undo': () => run(() => api('POST', '/room-requests/undo'), 'Last room action undone'),

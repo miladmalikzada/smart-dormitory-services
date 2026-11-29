@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1 - UI polish
+* Confirmations (delete, switch off, reset password) and questions (assign technician, change beds, edit announcement) now use dialogs in the site's own style, not the browser's `confirm` and `prompt` boxes. Cancel and Esc do nothing.
+* Fix: the username field's `pattern` was invalid for Chrome (the dash must be escaped), which logged a console error and skipped the client-side check.
+* New `WebAssetsTest` fails when a browser dialog, inline script or style, or a broken pattern is added again.
+
 ## 1.4.0 - passwords, floor strategy, tests and documents
 * **Reset password:** an administrator can give an account a random temporary password (`POST /api/accounts/{user}/reset-password`, button on the Accounts page). The old password stops working, the user's sessions end and their lockout is cleared. ADR-0015.
 * **Change password:** signed-in users change their own password (`POST /api/me/password`, form on the website). The current password is required, wrong tries count toward the login lockout, and other sessions end.

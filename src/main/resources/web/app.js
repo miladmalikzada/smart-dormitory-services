@@ -362,7 +362,7 @@ const actions = {
   'resolve': d => run(() => api('PUT', '/tickets/' + d.id, { action: 'resolve' }), 'Repair resolved'),
   'delete-ticket': async d => { if (await confirmBox('Delete repair', 'Delete repair <b>' + esc(d.id) + '</b>?', 'Delete')) run(() => api('DELETE', '/tickets/' + d.id), 'Repair deleted'); },
   'depart': d => run(() => api('PUT', '/visitors/' + d.id), 'Departure recorded'),
-  'delete-visitor': d => confirm('Delete this visitor record?') && run(() => api('DELETE', '/visitors/' + d.id), 'Record deleted'),
+  'delete-visitor': async d => { if (await confirmBox('Delete visitor record', 'Delete this visitor record?', 'Delete')) run(() => api('DELETE', '/visitors/' + d.id), 'Record deleted'); },
   'edit-ann': d => { const t = prompt('Title', d.title); if (t === null) return; const b = prompt('Text', d.body || ''); if (b === null) return;
     run(() => api('PUT', '/announcements/' + d.id, { title: t, body: b }), 'Announcement updated'); },
   'delete-ann': d => confirm('Delete this announcement?') && run(() => api('DELETE', '/announcements/' + d.id), 'Announcement deleted')

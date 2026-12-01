@@ -87,7 +87,8 @@ const table = (heads, rows) => rows.length
 const btn = (label, action, id, extra = '', cls = '') =>
   `<button type="button" class="small ${cls}" data-action="${action}" data-id="${esc(id)}" ${extra}>${label}</button>`;
 const fullName = s => esc(s.name || ((s.firstName || '') + ' ' + (s.lastName || '')));
-const person = s => `<div class="cell-person"><span class="avatar">${esc(initials(s.firstName, s.lastName))}</span>
+const tone = k => 'tone' + ([...String(k || '?')].reduce((a, c) => a + c.charCodeAt(0), 0) % 6);
+const person = s => `<div class="cell-person"><span class="avatar ${tone(s.id)}">${esc(initials(s.firstName, s.lastName))}</span>
   <div><b>${fullName(s)}</b><small>${esc(s.id)}${s.faculty ? ' &middot; ' + esc(s.faculty) : ''}</small></div></div>`;
 const locked = msg => `<div class="locked">${icon('lock').replace('<svg', '<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"')} ${msg}</div>`;
 
@@ -102,7 +103,6 @@ const SUBTITLES = {
   announcements: 'News for all residents, sent to every channel.',
   accounts: 'Approve staff and administrator requests.'
 };
-const ART = { dashboard: 'dashboard', students: 'students', rooms: 'rooms', tickets: 'repairs', visitors: 'visitors', announcements: 'announcements', accounts: 'accounts' };
 const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
 const ROLE_NOTE = {
   ADMIN: 'You have full access: students, rooms, repairs and accounts.',
@@ -115,12 +115,12 @@ const views = {
     const [s, events] = await Promise.all([api('GET', '/summary'), api('GET', '/events')]);
     let n = 0;
     const stat = (key, label, ic) => `<div class="stat c${++n}"><span class="ico">${icon(ic)}</span><b>${s[key]}</b><span>${label}</span></div>`;
-    const quick = isAdmin() ? btn('+ Add student', 'add-student', '', '', 'light') + btn('Review accounts', 'goto', 'accounts', '', 'ghost-light')
-      : btn('Report a repair', 'goto', 'tickets', '', 'light') + btn('See students', 'goto', 'students', '', 'ghost-light');
-    return `<section class="hero"><div><span class="eyebrow">${greeting()}</span><h2>Welcome, ${esc(me.username)}</h2>
-        <p>${ROLE_NOTE[me.role] || ''}</p><div class="row-actions left">${quick}</div></div></section>
-      <div class="cards">${stat('students', 'Students', 'users')}${stat('rooms', 'Rooms', 'bed')}${stat('freeBeds', 'Free beds', 'bed')}
+    const tile = (key, title, text) => `<button type="button" class="tile t-${key}" data-action="goto" data-id="${key}"><span class="tile-body"><b>${title}</b><small>${text}</small></span><span class="tile-go" aria-hidden="true">&rarr;</span></button>`;
+    return `<div class="cards">${stat('students', 'Students', 'users')}${stat('rooms', 'Rooms', 'bed')}${stat('freeBeds', 'Free beds', 'bed')}
       ${stat('openTickets', 'Open repairs', 'wrench')}${stat('visitorsInside', 'Visitors inside', 'door')}${stat('announcements', 'Announcements', 'bell')}</div>
+      <div class="section-title"><h2>Jump to</h2><span class="muted">Everything the dormitory needs, one click away.</span></div>
+      <div class="tiles">${tile('students', 'Students', 'Records, rooms and certificates')}${tile('rooms', 'Rooms', 'Beds, occupants and free space')}
+        ${tile('tickets', 'Repairs', 'Report a problem and follow it')}${tile('visitors', 'Visitors', 'Who is inside right now')}</div>
       <div class="card"><h3>Recent activity</h3>${events.length
         ? `<div class="activity">${events.map(e => `<div><span class="tag">${esc(e.type.replace(/_/g, ' '))}</span><span>${esc(e.message)}</span></div>`).join('')}</div>`
         : '<div class="empty">No activity yet. Actions such as assigning rooms and posting announcements appear here.</div>'}</div>`;
@@ -237,11 +237,19 @@ function updatePending(list) {
   $('pending-count').hidden = n === 0;
 }
 
+const cap = t => t ? t[0].toUpperCase() + t.slice(1) : t;
+function headerActions() {
+  return isAdmin() ? btn('+ Add student', 'add-student', '', '', 'light') + btn('Review accounts', 'goto', 'accounts', '', 'ghost-light')
+    : btn('Report a repair', 'goto', 'tickets', '', 'light') + btn('See students', 'goto', 'students', '', 'ghost-light');
+}
+
 async function show(name) {
   current = name;
-  $('page-title').textContent = TITLES[name];
-  $('page-sub').textContent = SUBTITLES[name] || '';
-  $('page-art').src = 'img/' + (ART[name] || 'dashboard') + '.svg';
+  const home = name === 'dashboard';
+  $('pagehead').dataset.view = name;
+  $('page-title').textContent = home ? greeting() + ', ' + cap(me.username) : TITLES[name];
+  $('page-sub').textContent = home ? (ROLE_NOTE[me.role] || '') : (SUBTITLES[name] || '');
+  $('page-actions').innerHTML = home ? headerActions() : '';
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.view === name));
   try { view.innerHTML = await views[name](); }
   catch (e) { if (me) view.innerHTML = '<div class="card">Could not load data: ' + esc(e.message) + '</div>'; }

@@ -69,7 +69,8 @@ public class WebServer {
     private void send(HttpExchange ex, int status, String type, byte[] data) throws IOException {
         var h = ex.getResponseHeaders();
         h.set("Content-Type", type);
-        h.set("Cache-Control", "no-store");
+        // photos never change between releases, so the browser may keep them for an hour; pages and data are never cached
+        h.set("Cache-Control", type.equals("image/jpeg") ? "public, max-age=3600" : "no-store");
         h.set("X-Content-Type-Options", "nosniff");
         h.set("X-Frame-Options", "DENY");
         h.set("Referrer-Policy", "no-referrer");

@@ -23,6 +23,7 @@
       </div>
     </div>
     <div class="login-card">
+      <div class="card-brand"><span class="logo"><svg viewBox="0 0 24 24"><path d="M3 21V9l9-6 9 6v12h-6v-7H9v7z"/></svg></span><div><b>Smart Dormitory</b><small>Services portal</small></div></div>
       <div class="tabs" role="tablist">
         <button type="button" id="tab-signin" class="tab active" data-action="show-signin" role="tab">Sign in</button>
         <button type="button" id="tab-signup" class="tab" data-action="show-signup" role="tab">Create account</button>
@@ -30,28 +31,28 @@
       <form id="login-form" class="auth-form" autocomplete="off">
         <h2>Welcome back</h2>
         <p class="muted">Sign in with the username and password you created.</p>
-        <label>Username<input name="username" id="login-user" required autofocus></label>
-        <label>Password<input name="password" type="password" required></label>
+        <label>Username<span class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg><input name="username" id="login-user" required autofocus></span></label>
+        <label>Password<span class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><input name="password" type="password" required></span></label>
         <div id="login-error" class="form-error" role="alert"></div>
-        <button class="primary wide" id="login-btn">Sign in</button>
+        <button class="primary wide" id="login-btn">Sign in <span aria-hidden="true">&rarr;</span></button>
         <p class="hint">New here? Choose <b>Create account</b>.</p>
       </form>
       <form id="signup-form" class="auth-form" autocomplete="off" hidden>
         <h2>Create your account</h2>
         <p class="muted">Pick a username and a password of at least 8 characters.</p>
-        <label>Username<input name="username" id="signup-user" required minlength="3" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9._\-]{2,31}" title="3-32 letters, digits, dots, dashes or underscores"></label>
-        <label>Password<input name="password" type="password" required minlength="8" maxlength="128"></label>
-        <label>Repeat password<input name="confirm" type="password" required minlength="8" maxlength="128"></label>
+        <label>Username<span class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg><input name="username" id="signup-user" required minlength="3" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9._\-]{2,31}" title="3-32 letters, digits, dots, dashes or underscores"></span></label>
+        <label>Password<span class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><input name="password" type="password" required minlength="8" maxlength="128"></span></label>
+        <label>Repeat password<span class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><input name="confirm" type="password" required minlength="8" maxlength="128"></span></label>
         <label>I am a
-          <select name="role" id="signup-role">
+          <span class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><select name="role" id="signup-role">
             <option value="STUDENT">Student</option>
             <option value="STAFF">Staff member</option>
             <option value="ADMIN">Administrator</option>
-          </select></label>
+          </select></span></label>
         <p class="hint" id="signup-hint">Student accounts are ready immediately.</p>
         <div id="signup-error" class="form-error" role="alert"></div>
         <div id="signup-ok" class="form-ok" role="status"></div>
-        <button class="primary wide" id="signup-btn">Create account</button>
+        <button class="primary wide" id="signup-btn">Create account <span aria-hidden="true">&rarr;</span></button>
       </form>
     </div>
   </section>

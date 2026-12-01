@@ -25,10 +25,10 @@ code { background: var(--brand-soft); padding: 1px 6px; border-radius: 6px; font
 
 /* ---- sign in / create account: one full-bleed photo ---- */
 .login { min-height: 100vh; position: relative; isolation: isolate; color: #fff; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .9fr); align-items: center; gap: 40px; padding: 40px 6vw;
-  background: var(--night) url(img/photo-login.jpg) center / cover no-repeat; }
+  background: var(--night) url(img/photo-signin.jpg) center / cover no-repeat; }
 .login::before { content: ""; position: absolute; inset: 0; z-index: -1;
-  background: linear-gradient(95deg, rgba(8, 11, 32, .93) 0%, rgba(8, 11, 32, .74) 46%, rgba(8, 11, 32, .35) 100%),
-    radial-gradient(900px 500px at 85% 110%, rgba(124, 92, 246, .35), transparent 70%); }
+  background: linear-gradient(95deg, rgba(12, 10, 30, .92) 0%, rgba(12, 10, 30, .7) 45%, rgba(12, 10, 30, .22) 100%),
+    radial-gradient(800px 500px at 90% 100%, rgba(246, 192, 90, .22), transparent 70%); }
 .login-art { display: flex; }
 .login-art-text { display: grid; gap: 18px; max-width: 640px; animation: rise .6s both; }
 .login-brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 17px; letter-spacing: -.01em; margin-bottom: 18px; }
@@ -41,13 +41,25 @@ code { background: var(--brand-soft); padding: 1px 6px; border-radius: 6px; font
 .feature-row li:hover { background: rgba(255, 255, 255, .14); transform: translateY(-2px); }
 .feature-row b { font-size: 14px; font-weight: 650; }
 .feature-row span { font-size: 12.5px; color: rgba(255, 255, 255, .68); line-height: 1.4; }
-.login-card { align-self: center; justify-self: center; width: min(440px, 100%); display: grid; gap: 18px; padding: 30px; color: var(--ink);
-  background: rgba(255, 255, 255, .94); border: 1px solid rgba(255, 255, 255, .6); border-radius: 26px; box-shadow: var(--shadow-lg);
-  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); animation: rise .6s .12s both; }
-.login-card h2 { font-size: 27px; letter-spacing: -.03em; }
+.login-card { align-self: center; justify-self: center; width: min(440px, 100%); display: grid; gap: 20px; padding: 32px; color: var(--ink); position: relative; overflow: hidden;
+  background: rgba(255, 255, 255, .95); border: 1px solid rgba(255, 255, 255, .7); border-radius: 28px; box-shadow: 0 30px 80px rgba(0, 0, 0, .45), 0 0 0 8px rgba(255, 255, 255, .08);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); animation: rise .6s .12s both; }
+.login-card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: linear-gradient(90deg, #4f46e5, #7c5cf6, var(--gold)); }
+.card-brand { display: flex; align-items: center; gap: 12px; }
+.card-brand b { display: block; font-size: 15px; line-height: 1.2; letter-spacing: -.01em; }
+.card-brand small { color: var(--muted); font-size: 12px; }
+.login-card h2 { font-size: 28px; letter-spacing: -.035em; }
+.field { position: relative; display: block; }
+.field svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; fill: none; stroke: #8a94b3; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; transition: stroke .14s; }
+.field input, .field select { padding-left: 42px; height: 48px; background: #f4f6fc; border-color: #dfe4f2; border-radius: 14px; }
+.field input:focus, .field select:focus { background: #fff; border-color: var(--brand); }
+.field:focus-within svg { stroke: var(--brand); }
+.login-card button.wide { display: flex; align-items: center; justify-content: center; gap: 10px; height: 50px; border-radius: 14px; }
+.login-card button.wide span { transition: transform .2s; }
+.login-card button.wide:hover span { transform: translateX(4px); }
 .auth-form { display: grid; gap: 14px; }
-.tabs { display: flex; gap: 4px; background: #eceff9; padding: 4px; border-radius: 13px; }
-.tab { flex: 1; border: 0; background: transparent; padding: 10px; border-radius: 10px; font-weight: 600; color: #55608a; }
+.tabs { display: flex; gap: 4px; background: #eceff9; padding: 4px; border-radius: 16px; }
+.tab { flex: 1; border: 0; background: transparent; padding: 11px; border-radius: 12px; font-weight: 600; color: #55608a; }
 .tab:hover { background: rgba(255, 255, 255, .6); border: 0; }
 .tab.active { background: #fff; color: var(--brand-dark); box-shadow: 0 1px 4px rgba(15, 22, 48, .16); }
 .hint { font-size: 12.5px; color: var(--muted); }
@@ -267,6 +279,7 @@ legend { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; colo
 @media (max-width: 900px) {
   .login { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 28px 20px 40px; align-content: start; }
   .login-art-text { gap: 12px; } .login-brand { margin-bottom: 4px; }
+  .login-card { padding: 26px 22px; }
   .login-art h1 { font-size: 32px; } .lede { font-size: 15px; } .feature-row { display: none; }
   .shell { grid-template-columns: minmax(0, 1fr); } .sidebar { position: relative; height: auto; padding: 14px; min-width: 0; width: 100%; overflow: hidden; }
   .sidebar::before { height: 100%; opacity: .2; }

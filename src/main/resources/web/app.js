@@ -282,7 +282,8 @@ function studentForm(s) {
       ${field('Nationality', 'nationality', s.nationality, 'placeholder="Kazakhstani"')}
     </div></fieldset>
     <fieldset><legend>Identity documents <span class="secure">${icon('lock').replace('<svg', '<svg width="12" height="12"')} encrypted in the database</span></legend><div class="grid2">
-      ${field('IIN (12 digits) *', 'iin', s.iin, 'required inputmode="numeric" maxlength="12" pattern="\\d{12}" placeholder="040517550123"')}
+      ${field('IIN (12 digits) *', 'iin', s.iin, 'required inputmode="numeric" maxlength="12" pattern="\\d{12}" placeholder="040517501237"')}
+      <p class="hint span2">The first six digits are the date of birth (year, month, day) and the last digit is a check digit, so a random number is rejected. Demo value for a birth date of 2004-05-17: <code>040517501237</code>.</p>
       ${field('National ID number', 'nationalId', s.nationalId, 'maxlength="20" placeholder="046123456"')}
       ${field('Passport number', 'passportNumber', s.passportNumber, 'maxlength="20" placeholder="N12345678"')}
     </div></fieldset>
@@ -422,7 +423,12 @@ document.addEventListener('submit', async e => {
       closeModal();
       toast(msg);
       await show('students');
-    } catch (err) { $('student-error').textContent = err.message; }
+    } catch (err) {
+      $('student-error').textContent = err.message;
+      const bad = /iin/i.test(err.message) ? 'iin' : /birth/i.test(err.message) ? 'dateOfBirth' : '';
+      const el = bad && e.target.elements[bad];
+      if (el) { el.classList.add('invalid'); el.focus(); el.scrollIntoView({ block: 'center' }); }
+    }
   } else if (fid === 'f-password') {
     const data = form(f);
     if (data.newPassword !== data.confirmPassword) { $('password-error').textContent = 'The two new passwords do not match'; return; }
